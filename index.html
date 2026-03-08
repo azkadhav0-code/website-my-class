@@ -1,0 +1,3726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Class SixC · SDN Lagoa 01 · Ultimate 3D Galaxy</title>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  
+  <!-- Three.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+  
+  <style>
+    /* ------------------------------------------------
+    TABLE OF CONTENTS
+    1. CSS RESET & VARIABLES
+    2. GLOBAL STYLES
+    3. LOADING SCREEN 3D
+    4. VISITOR FORM
+    5. BACKGROUND 3D GALAXY ULTIMATE
+    6. HAMBURGER MENU (TITIGA KIRI ATAS)
+    7. SIDEBAR NAVIGATION
+    8. USER MENU (POJOK KANAN ATAS - KHUSUS AZKA)
+    9. AZKA PROFILE PAGE (HALAMAN KHUSUS AZKA)
+    10. HERO SECTION
+    11. MARQUEE
+    12. SECTION STYLES
+    13. SCHOOL INFO CARDS
+    14. MAP SECTION
+    15. STUDENT DIRECTORY
+    16. ORGANIZATION CARDS
+    17. EXTRACURRICULAR
+    18. MEMORIES TIMELINE
+    19. CHAT SYSTEM (DENGAN UPLOAD FILE FIX)
+    20. WHATSAPP SECTION
+    21. FOOTER
+    22. FLOATING ELEMENTS
+    23. ANIMATIONS
+    24. MEDIA QUERIES
+    ------------------------------------------------ */
+    
+    /* 1. CSS RESET & VARIABLES */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    :root {
+      --primary: #2563eb;
+      --primary-light: #3b82f6;
+      --primary-dark: #1d4ed8;
+      --primary-rgb: 37, 99, 235;
+      --secondary: #475569;
+      --accent: #64748b;
+      --background: #000000;
+      --surface: rgba(255, 255, 255, 0.03);
+      --surface-hover: rgba(255, 255, 255, 0.08);
+      --text-primary: #ffffff;
+      --text-secondary: rgba(255, 255, 255, 0.8);
+      --text-tertiary: rgba(255, 255, 255, 0.6);
+      --border: rgba(255, 255, 255, 0.1);
+      --border-light: rgba(255, 255, 255, 0.05);
+      --card-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+      --hover-shadow: 0 16px 48px rgba(0, 0, 0, 0.8);
+      --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      --sidebar-width: 320px;
+      --glass-bg: rgba(0, 0, 0, 0.5);
+      --glass-border: rgba(255, 255, 255, 0.08);
+      
+      /* WhatsApp-like colors */
+      --chat-outgoing: #005c4b;
+      --chat-incoming: #202c33;
+      --chat-system: #182229;
+      --chat-time: #8696a0;
+      
+      /* Azka special colors */
+      --azka-primary: #ff6b6b;
+      --azka-secondary: #4ecdc4;
+      --azka-accent: #ffe66d;
+      
+      /* WhatsApp channel */
+      --wa-green: #25D366;
+      --wa-dark: #128C7E;
+    }
+    
+    /* 2. GLOBAL STYLES */
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+    
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--background);
+      color: var(--text-primary);
+      line-height: 1.6;
+      overflow-x: hidden;
+      position: relative;
+      min-height: 100vh;
+    }
+    
+    body.sidebar-open {
+      overflow: hidden;
+    }
+    
+    body.modal-open {
+      overflow: hidden;
+    }
+    
+    .overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(8px);
+      z-index: 998;
+      opacity: 0;
+      visibility: hidden;
+      transition: var(--transition);
+    }
+    
+    .overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+    
+    /* 3. LOADING SCREEN 3D */
+    #loading-screen {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 1.2s cubic-bezier(0.77, 0, 0.175, 1), visibility 1.2s cubic-bezier(0.77, 0, 0.175, 1);
+      background-color: #0a0a0a;
+    }
+    
+    #loading-screen.fade-out {
+      opacity: 0;
+      visibility: hidden;
+    }
+    
+    #loading-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    
+    .loading-content {
+      position: relative;
+      z-index: 10;
+      text-align: center;
+      color: white;
+      pointer-events: none;
+      background: transparent;
+      padding: 2rem 3rem;
+    }
+    
+    .loading-logo {
+      margin-bottom: 2rem;
+    }
+    
+    .loading-logo h1 {
+      font-size: 4.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.25rem;
+      text-shadow: 0 0 30px rgba(37, 99, 235, 0.8), 0 0 60px rgba(37, 99, 235, 0.5);
+      background: linear-gradient(135deg, #fff 0%, #a5b4fc 50%, #fff 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-size: 200% auto;
+      animation: shine 3s linear infinite;
+    }
+    
+    @keyframes shine {
+      to {
+        background-position: 200% center;
+      }
+    }
+    
+    .loading-logo p {
+      font-size: 1.25rem;
+      color: rgba(255, 255, 255, 0.9);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      text-shadow: 0 0 20px rgba(37, 99, 235, 0.5);
+    }
+    
+    .loading-progress-container {
+      width: 350px;
+      margin: 0 auto;
+    }
+    
+    .loading-progress-bar {
+      width: 100%;
+      height: 4px;
+      background-color: rgba(255, 255, 255, 0.2);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: 0.75rem;
+      box-shadow: 0 0 20px rgba(37, 99, 235, 0.3);
+    }
+    
+    .loading-progress-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary-light), var(--primary-dark));
+      border-radius: 4px;
+      transition: width 0.3s ease;
+      box-shadow: 0 0 30px var(--primary);
+    }
+    
+    .loading-stats {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+      color: rgba(255, 255, 255, 0.9);
+      text-shadow: 0 0 10px rgba(37, 99, 235, 0.5);
+    }
+    
+    .loading-percent {
+      font-weight: 600;
+      color: white;
+      font-size: 1.25rem;
+    }
+    
+    .loading-status {
+      font-size: 0.9rem;
+      color: rgba(255, 255, 255, 0.9);
+      letter-spacing: 0.05em;
+    }
+    
+    /* 4. VISITOR FORM */
+    #visitor-page {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, rgba(0, 0, 0, 0.95), rgba(0, 0, 0, 0.98));
+      backdrop-filter: blur(10px);
+      z-index: 9000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .visitor-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      border-radius: 32px;
+      padding: 3rem;
+      width: 90%;
+      max-width: 480px;
+      box-shadow: var(--hover-shadow);
+      border: 1px solid var(--glass-border);
+      text-align: center;
+      animation: cardFloat 0.8s ease;
+    }
+    
+    @keyframes cardFloat {
+      0% {
+        opacity: 0;
+        transform: translateY(30px) scale(0.95);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    
+    .visitor-icon {
+      width: 80px;
+      height: 80px;
+      background: linear-gradient(135deg, var(--primary-light), var(--primary-dark));
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 2rem;
+      box-shadow: 0 10px 30px rgba(37, 99, 235, 0.3);
+    }
+    
+    .visitor-icon i {
+      font-size: 2.5rem;
+      color: white;
+    }
+    
+    .visitor-card h2 {
+      font-size: 2rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 0.5rem;
+    }
+    
+    .visitor-card p {
+      color: var(--text-tertiary);
+      margin-bottom: 2rem;
+      font-size: 1rem;
+    }
+    
+    .input-group {
+      margin-bottom: 2rem;
+      text-align: left;
+    }
+    
+    .input-group label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 0.5rem;
+    }
+    
+    .input-group input {
+      width: 100%;
+      padding: 1rem 1.25rem;
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      font-size: 1rem;
+      transition: var(--transition);
+      background: rgba(255, 255, 255, 0.05);
+      color: white;
+    }
+    
+    .input-group input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+    }
+    
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary-light), var(--primary-dark));
+      color: white;
+      border: none;
+      padding: 1rem 2rem;
+      border-radius: 16px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      width: 100%;
+      box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.2);
+    }
+    
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 15px -3px rgba(37, 99, 235, 0.3);
+    }
+    
+    /* 5. BACKGROUND 3D GALAXY ULTIMATE - DENGAN WARNA PLANET */
+    #galaxy-background {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -2;
+      pointer-events: none;
+    }
+    
+    /* 6. HAMBURGER MENU (TITIK TIGA KIRI ATAS) */
+    .hamburger-menu {
+      position: fixed;
+      top: 24px;
+      left: 24px;
+      width: 48px;
+      height: 48px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(10px);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      z-index: 1000;
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--card-shadow);
+      transition: var(--transition);
+    }
+    
+    .hamburger-menu:hover {
+      background: var(--surface-hover);
+      transform: scale(1.05);
+    }
+    
+    .hamburger-menu span {
+      width: 24px;
+      height: 2px;
+      background-color: var(--text-primary);
+      border-radius: 4px;
+      transition: var(--transition);
+    }
+    
+    .hamburger-menu.active span:nth-child(1) {
+      transform: rotate(45deg) translate(6px, 6px);
+    }
+    
+    .hamburger-menu.active span:nth-child(2) {
+      opacity: 0;
+      transform: translateX(-10px);
+    }
+    
+    .hamburger-menu.active span:nth-child(3) {
+      transform: rotate(-45deg) translate(6px, -6px);
+    }
+    
+    /* 7. SIDEBAR NAVIGATION */
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: calc(-1 * var(--sidebar-width));
+      width: var(--sidebar-width);
+      height: 100vh;
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      z-index: 999;
+      transition: left 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 2px 0 20px rgba(0, 0, 0, 0.5);
+      border-right: 1px solid var(--glass-border);
+      overflow-y: auto;
+    }
+    
+    .sidebar.open {
+      left: 0;
+    }
+    
+    .sidebar-header {
+      padding: 2rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+    
+    .sidebar-header h3 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 0.25rem;
+    }
+    
+    .sidebar-header p {
+      color: var(--text-tertiary);
+      font-size: 0.875rem;
+    }
+    
+    .sidebar-nav {
+      padding: 1.5rem;
+    }
+    
+    .sidebar-nav ul {
+      list-style: none;
+    }
+    
+    .sidebar-nav li {
+      margin-bottom: 0.5rem;
+    }
+    
+    .sidebar-nav a {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.875rem 1rem;
+      color: var(--text-secondary);
+      text-decoration: none;
+      border-radius: 12px;
+      transition: var(--transition);
+      font-weight: 500;
+    }
+    
+    .sidebar-nav a:hover {
+      background: var(--surface-hover);
+      color: var(--text-primary);
+      transform: translateX(4px);
+    }
+    
+    .sidebar-nav a i {
+      width: 24px;
+      color: var(--primary);
+      transition: var(--transition);
+    }
+    
+    .sidebar-nav a:hover i {
+      color: var(--azka-primary);
+    }
+    
+    .sidebar-footer {
+      padding: 1.5rem;
+      border-top: 1px solid var(--border);
+      position: sticky;
+      bottom: 0;
+      background: var(--glass-bg);
+      backdrop-filter: blur(10px);
+      color: var(--text-tertiary);
+      text-align: center;
+      font-size: 0.75rem;
+    }
+    
+    /* 8. USER MENU (POJOK KANAN ATAS - KHUSUS AZKA) */
+    .user-menu {
+      position: fixed;
+      top: 24px;
+      right: 24px;
+      z-index: 1000;
+      display: none;
+    }
+    
+    .user-menu.azka-visible {
+      display: block;
+    }
+    
+    .user-menu-button {
+      width: 48px;
+      height: 48px;
+      background: var(--azka-primary);
+      backdrop-filter: blur(10px);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border: 1px solid rgba(255, 107, 107, 0.3);
+      box-shadow: 0 0 20px rgba(255, 107, 107, 0.3);
+      transition: var(--transition);
+    }
+    
+    .user-menu-button:hover {
+      background: #ff5252;
+      transform: scale(1.05);
+    }
+    
+    .user-menu-button i {
+      font-size: 1.5rem;
+      color: white;
+    }
+    
+    .user-dropdown {
+      position: absolute;
+      top: 60px;
+      right: 0;
+      width: 350px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      border-radius: 16px;
+      border: 1px solid var(--azka-primary);
+      box-shadow: 0 0 30px rgba(255, 107, 107, 0.3);
+      padding: 1rem;
+      display: none;
+      max-height: 500px;
+      overflow-y: auto;
+    }
+    
+    .user-dropdown.show {
+      display: block;
+      animation: dropdownFade 0.3s ease;
+    }
+    
+    @keyframes dropdownFade {
+      from {
+        opacity: 0;
+        transform: translateY(-10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    .user-dropdown-header {
+      padding: 0.5rem 0 1rem 0;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 1rem;
+    }
+    
+    .user-dropdown-header h4 {
+      font-size: 1rem;
+      color: var(--azka-primary);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    .user-stats {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 0.5rem;
+      font-size: 0.9rem;
+    }
+    
+    .stat-online {
+      color: #10b981;
+    }
+    
+    .stat-offline {
+      color: var(--chat-time);
+    }
+    
+    .user-list {
+      max-height: 300px;
+      overflow-y: auto;
+    }
+    
+    .user-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.75rem;
+      border-radius: 8px;
+      transition: var(--transition);
+      margin-bottom: 0.25rem;
+      border: 1px solid transparent;
+    }
+    
+    .user-item:hover {
+      background: rgba(255, 107, 107, 0.1);
+      border-color: var(--azka-primary);
+    }
+    
+    .user-item-info {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    
+    .user-avatar {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, var(--azka-primary), #ff8e8e);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: white;
+    }
+    
+    .user-details {
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .user-name {
+      font-size: 0.95rem;
+      font-weight: 500;
+    }
+    
+    .user-last-seen {
+      font-size: 0.7rem;
+      color: var(--text-tertiary);
+    }
+    
+    .user-status {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+    
+    .user-status.online {
+      background: #10b981;
+      box-shadow: 0 0 10px #10b981;
+    }
+    
+    .user-status.offline {
+      background: var(--chat-time);
+    }
+    
+    .view-azka-profile {
+      background: var(--azka-primary);
+      color: white;
+      border: none;
+      padding: 0.75rem;
+      border-radius: 8px;
+      margin-top: 1rem;
+      width: 100%;
+      cursor: pointer;
+      font-weight: 600;
+      transition: var(--transition);
+    }
+    
+    .view-azka-profile:hover {
+      background: #ff5252;
+      transform: translateY(-2px);
+    }
+    
+    /* 9. AZKA PROFILE PAGE (MODAL) */
+    .azka-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 10000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .azka-modal.active {
+      display: flex;
+    }
+    
+    .azka-modal-content {
+      width: 90%;
+      max-width: 1000px;
+      max-height: 90vh;
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      border-radius: 24px;
+      border: 2px solid var(--azka-primary);
+      box-shadow: 0 0 50px rgba(255, 107, 107, 0.3);
+      overflow: hidden;
+      animation: modalZoom 0.4s ease;
+    }
+    
+    @keyframes modalZoom {
+      from {
+        opacity: 0;
+        transform: scale(0.9);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+    
+    .azka-modal-header {
+      padding: 1.5rem 2rem;
+      background: linear-gradient(135deg, var(--azka-primary), #ff8e8e);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .azka-modal-header h2 {
+      font-size: 1.8rem;
+      color: white;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    .azka-modal-header h2 i {
+      font-size: 2rem;
+    }
+    
+    .close-azka-modal {
+      background: rgba(255, 255, 255, 0.2);
+      border: none;
+      color: white;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: var(--transition);
+      font-size: 1.2rem;
+    }
+    
+    .close-azka-modal:hover {
+      background: rgba(255, 255, 255, 0.3);
+      transform: rotate(90deg);
+    }
+    
+    .azka-modal-body {
+      padding: 2rem;
+      overflow-y: auto;
+      max-height: calc(90vh - 80px);
+    }
+    
+    .azka-profile-grid {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 2rem;
+    }
+    
+    .azka-profile-sidebar {
+      background: rgba(255, 107, 107, 0.1);
+      border-radius: 16px;
+      padding: 1.5rem;
+      border: 1px solid rgba(255, 107, 107, 0.3);
+    }
+    
+    .azka-avatar-large {
+      width: 150px;
+      height: 150px;
+      background: linear-gradient(135deg, var(--azka-primary), var(--azka-secondary));
+      border-radius: 50%;
+      margin: 0 auto 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 4rem;
+      color: white;
+      box-shadow: 0 0 30px rgba(255, 107, 107, 0.5);
+    }
+    
+    .azka-name-variants {
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+    
+    .azka-name-variants h3 {
+      font-size: 1.5rem;
+      color: var(--azka-primary);
+      margin-bottom: 0.5rem;
+    }
+    
+    .variant-tags {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    
+    .variant-tag {
+      background: rgba(255, 107, 107, 0.2);
+      padding: 0.25rem 0.75rem;
+      border-radius: 50px;
+      font-size: 0.8rem;
+      border: 1px solid rgba(255, 107, 107, 0.3);
+    }
+    
+    .azka-stats {
+      margin-top: 1.5rem;
+    }
+    
+    .stat-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid rgba(255, 107, 107, 0.2);
+    }
+    
+    .stat-label {
+      color: var(--text-secondary);
+    }
+    
+    .stat-value {
+      color: var(--azka-primary);
+      font-weight: 600;
+    }
+    
+    .azka-main-content {
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+    
+    .azka-section {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 16px;
+      padding: 1.5rem;
+    }
+    
+    .azka-section h4 {
+      font-size: 1.2rem;
+      margin-bottom: 1rem;
+      color: var(--azka-primary);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    .azka-chat-history {
+      max-height: 300px;
+      overflow-y: auto;
+      padding: 0.5rem;
+    }
+    
+    .azka-message-item {
+      background: rgba(255, 107, 107, 0.1);
+      border-radius: 8px;
+      padding: 0.75rem;
+      margin-bottom: 0.5rem;
+      border-left: 3px solid var(--azka-primary);
+    }
+    
+    .azka-message-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: var(--text-tertiary);
+      margin-bottom: 0.25rem;
+    }
+    
+    .azka-message-content {
+      font-size: 0.9rem;
+    }
+    
+    .azka-activity-log {
+      max-height: 200px;
+      overflow-y: auto;
+    }
+    
+    .activity-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.5rem;
+      border-bottom: 1px solid rgba(255, 107, 107, 0.1);
+      font-size: 0.85rem;
+    }
+    
+    .activity-time {
+      color: var(--text-tertiary);
+      font-size: 0.7rem;
+    }
+    
+    .activity-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+    }
+    
+    .activity-icon.join {
+      background: #10b981;
+    }
+    
+    .activity-icon.leave {
+      background: var(--chat-time);
+    }
+    
+    .activity-icon.message {
+      background: var(--azka-primary);
+    }
+    
+    /* 10. HERO SECTION */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .hero-content {
+      text-align: center;
+      z-index: 2;
+      padding: 2rem;
+    }
+    
+    .hero-content h1 {
+      font-size: clamp(3rem, 10vw, 6rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      margin-bottom: 1rem;
+      line-height: 1.1;
+      text-shadow: 0 0 30px rgba(37, 99, 235, 0.5);
+      background: linear-gradient(135deg, #fff, #a5b4fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    
+    .hero-sub {
+      font-size: clamp(1.25rem, 4vw, 2rem);
+      color: var(--text-secondary);
+      margin-bottom: 2rem;
+      font-weight: 400;
+    }
+    
+    #typewriter {
+      font-size: 1.25rem;
+      color: var(--text-tertiary);
+      min-height: 3rem;
+      font-weight: 400;
+    }
+    
+    .cursor {
+      display: inline-block;
+      width: 2px;
+      height: 1.5rem;
+      background-color: var(--primary);
+      margin-left: 4px;
+      animation: blink 1s infinite;
+    }
+    
+    @keyframes blink {
+      0%, 50% { opacity: 1; }
+      51%, 100% { opacity: 0; }
+    }
+    
+    /* 11. MARQUEE */
+    .marquee-section {
+      background: var(--glass-bg);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 0;
+      overflow: hidden;
+    }
+    
+    .marquee-text {
+      display: flex;
+      gap: 3rem;
+      white-space: nowrap;
+      animation: scrollMarquee 40s linear infinite;
+      font-size: 1rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+    
+    @keyframes scrollMarquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    
+    .marquee-text span {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    
+    .marquee-text span::before {
+      content: '•';
+      color: var(--primary);
+      font-size: 1.5rem;
+    }
+    
+    /* 12. SECTION STYLES */
+    section {
+      padding: 6rem 2rem;
+      max-width: 1280px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 2;
+    }
+    
+    .section-header {
+      text-align: center;
+      margin-bottom: 4rem;
+    }
+    
+    .section-header h2 {
+      font-size: 2.5rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 1rem;
+      letter-spacing: -0.02em;
+      text-shadow: 0 0 20px rgba(37, 99, 235, 0.3);
+    }
+    
+    .section-header p {
+      color: var(--text-tertiary);
+      font-size: 1.125rem;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    
+    /* 13. SCHOOL INFO CARDS */
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2rem;
+      margin-top: 2rem;
+    }
+    
+    .info-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(10px);
+      border-radius: 16px;
+      padding: 2rem;
+      box-shadow: var(--card-shadow);
+      border: 1px solid var(--glass-border);
+      transition: var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .info-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--hover-shadow);
+      background: var(--surface-hover);
+    }
+    
+    .info-icon {
+      width: 56px;
+      height: 56px;
+      background: rgba(37, 99, 235, 0.2);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1.5rem;
+    }
+    
+    .info-icon i {
+      font-size: 1.75rem;
+      color: var(--primary);
+    }
+    
+    .info-card h3 {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 1rem;
+    }
+    
+    .info-card p {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+      line-height: 1.7;
+    }
+    
+    /* 14. MAP SECTION */
+    .map-container {
+      background: var(--glass-bg);
+      backdrop-filter: blur(10px);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--hover-shadow);
+      border: 1px solid var(--glass-border);
+      margin: 2rem 0;
+    }
+    
+    .map-wrapper {
+      height: 450px;
+      width: 100%;
+    }
+    
+    .map-wrapper iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      filter: invert(90%) hue-rotate(180deg);
+    }
+    
+    .map-actions {
+      padding: 1.5rem;
+      text-align: center;
+      border-top: 1px solid var(--border);
+    }
+    
+    .address-detail {
+      background: rgba(255, 255, 255, 0.05);
+      padding: 1rem 1.5rem;
+      border-radius: 50px;
+      margin-bottom: 1rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+    }
+    
+    .address-detail i {
+      color: var(--primary);
+    }
+    
+    .map-actions .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.5rem;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-weight: 500;
+      transition: var(--transition);
+    }
+    
+    .map-actions .btn-outline:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: rgba(37, 99, 235, 0.1);
+    }
+    
+    /* 15. STUDENT DIRECTORY */
+    .student-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 1rem;
+    }
+    
+    .student-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      padding: 1rem;
+      text-align: center;
+      transition: var(--transition);
+      cursor: default;
+    }
+    
+    .student-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--primary);
+      box-shadow: 0 4px 20px rgba(37, 99, 235, 0.2);
+      background: var(--surface-hover);
+    }
+    
+    .student-avatar {
+      width: 48px;
+      height: 48px;
+      background: linear-gradient(135deg, var(--primary-light), var(--primary-dark));
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 0.75rem;
+      color: white;
+      font-weight: 600;
+      font-size: 1.25rem;
+    }
+    
+    .student-card h4 {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 0.25rem;
+      line-height: 1.4;
+    }
+    
+    .student-card p {
+      font-size: 0.75rem;
+      color: var(--text-tertiary);
+    }
+    
+    /* 16. ORGANIZATION CARDS */
+    .org-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 2rem;
+    }
+    
+    .org-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(10px);
+      border-radius: 16px;
+      padding: 2rem;
+      box-shadow: var(--card-shadow);
+      border: 1px solid var(--glass-border);
+      transition: var(--transition);
+      text-align: center;
+    }
+    
+    .org-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--hover-shadow);
+      background: var(--surface-hover);
+    }
+    
+    .org-icon {
+      width: 64px;
+      height: 64px;
+      background: rgba(37, 99, 235, 0.2);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1.5rem;
+    }
+    
+    .org-icon i {
+      font-size: 2rem;
+      color: var(--primary);
+    }
+    
+    .org-card h3 {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 1rem;
+    }
+    
+    .org-card p {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+    
+    /* 17. EXTRACURRICULAR */
+    .extra-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 2rem;
+    }
+    
+    .extra-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(10px);
+      border-radius: 16px;
+      padding: 2rem;
+      border: 1px solid var(--glass-border);
+      transition: var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .extra-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--primary);
+      background: var(--surface-hover);
+    }
+    
+    .extra-emoji {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+    }
+    
+    .extra-card h3 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 1rem;
+    }
+    
+    .extra-card ul {
+      list-style: none;
+      margin-top: 1rem;
+    }
+    
+    .extra-card li {
+      color: var(--text-secondary);
+      padding: 0.5rem 0;
+      border-bottom: 1px dashed var(--border);
+      font-size: 0.95rem;
+    }
+    
+    .extra-card li:last-child {
+      border-bottom: none;
+    }
+    
+    /* 18. MEMORIES TIMELINE */
+    .timeline-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 2rem;
+    }
+    
+    .memory-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(10px);
+      border-radius: 16px;
+      padding: 2rem;
+      box-shadow: var(--card-shadow);
+      border: 1px solid var(--glass-border);
+      transition: var(--transition);
+      text-align: center;
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.6s ease, transform 0.6s ease, box-shadow 0.3s ease;
+    }
+    
+    .memory-card.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    
+    .memory-card:hover {
+      box-shadow: var(--hover-shadow);
+      border-color: var(--primary);
+      background: var(--surface-hover);
+    }
+    
+    .memory-emoji {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+    }
+    
+    .memory-card h4 {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 0.5rem;
+    }
+    
+    .memory-card p {
+      color: var(--text-tertiary);
+      font-size: 0.875rem;
+    }
+    
+    /* ===== 19. CHAT SYSTEM (DENGAN UPLOAD FILE FIX) ===== */
+    .chat-section {
+      background: var(--glass-bg);
+      backdrop-filter: blur(10px);
+      border-radius: 16px;
+      padding: 2rem;
+      box-shadow: var(--hover-shadow);
+      border: 1px solid var(--glass-border);
+    }
+    
+    .chat-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+    
+    .chat-title {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    
+    .chat-title h3 {
+      font-size: 1.5rem;
+      font-weight: 600;
+    }
+    
+    .online-users {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(16, 185, 129, 0.1);
+      padding: 0.5rem 1rem;
+      border-radius: 50px;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+    
+    .online-dot {
+      width: 8px;
+      height: 8px;
+      background: #10b981;
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+    
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+      70% { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+    
+    .online-count {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+    
+    .chat-container {
+      margin-top: 1rem;
+    }
+    
+    .chat-messages {
+      height: 500px;
+      overflow-y: auto;
+      padding: 1.5rem;
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+      scroll-behavior: smooth;
+    }
+    
+    .chat-welcome {
+      text-align: center;
+      margin-bottom: 1rem;
+      color: var(--text-tertiary);
+      font-size: 0.875rem;
+      padding: 0.5rem;
+      background: var(--chat-system);
+      border-radius: 8px;
+    }
+    
+    .chat-welcome i {
+      color: var(--primary);
+      margin-right: 0.5rem;
+    }
+    
+    .chat-date {
+      text-align: center;
+      margin: 1rem 0;
+      position: relative;
+    }
+    
+    .chat-date span {
+      background: var(--chat-system);
+      padding: 0.25rem 1rem;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      color: var(--text-tertiary);
+    }
+    
+    .chat-bubble {
+      max-width: 70%;
+      padding: 0.5rem 0.75rem;
+      border-radius: 12px;
+      position: relative;
+      animation: messageAppear 0.3s ease;
+      word-break: break-word;
+      margin-bottom: 2px;
+    }
+    
+    @keyframes messageAppear {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    .chat-bubble.outgoing {
+      align-self: flex-end;
+      background: var(--chat-outgoing);
+      color: white;
+      border-bottom-right-radius: 4px;
+    }
+    
+    .chat-bubble.incoming {
+      align-self: flex-start;
+      background: var(--chat-incoming);
+      color: white;
+      border-bottom-left-radius: 4px;
+    }
+    
+    .chat-bubble.system {
+      align-self: center;
+      background: var(--chat-system);
+      color: var(--text-secondary);
+      font-size: 0.875rem;
+      max-width: 90%;
+      text-align: center;
+    }
+    
+    .chat-info {
+      font-size: 0.75rem;
+      margin-bottom: 0.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    .chat-bubble.incoming .chat-info {
+      color: var(--primary-light);
+    }
+    
+    .chat-bubble.outgoing .chat-info {
+      color: rgba(255, 255, 255, 0.7);
+    }
+    
+    .chat-name {
+      font-weight: 600;
+    }
+    
+    .chat-footer {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 0.25rem;
+      margin-top: 0.25rem;
+      font-size: 0.65rem;
+    }
+    
+    .chat-bubble.incoming .chat-footer {
+      color: var(--chat-time);
+    }
+    
+    .chat-bubble.outgoing .chat-footer {
+      color: rgba(255, 255, 255, 0.7);
+    }
+    
+    .chat-time {
+      font-size: 0.65rem;
+    }
+    
+    .chat-content {
+      line-height: 1.5;
+      font-size: 0.95rem;
+    }
+    
+    /* FIX: Styling untuk gambar di chat */
+    .chat-content img {
+      max-width: 200px;
+      max-height: 200px;
+      border-radius: 12px;
+      margin-top: 0.5rem;
+      margin-bottom: 0.25rem;
+      object-fit: cover;
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      cursor: pointer;
+      transition: var(--transition);
+      display: block;
+    }
+    
+    .chat-content img:hover {
+      transform: scale(1.02);
+      border-color: var(--primary);
+    }
+    
+    .chat-content video {
+      max-width: 200px;
+      max-height: 200px;
+      border-radius: 12px;
+      margin-top: 0.5rem;
+      margin-bottom: 0.25rem;
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      cursor: pointer;
+    }
+    
+    .chat-bubble.outgoing .chat-content img {
+      border: 2px solid rgba(255, 255, 255, 0.3);
+    }
+    
+    /* Chat input area */
+    .chat-input-area {
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+      flex-wrap: wrap;
+      background: var(--chat-incoming);
+      padding: 0.5rem;
+      border-radius: 50px;
+    }
+    
+    .chat-input-wrapper {
+      flex: 1;
+      min-width: 200px;
+      position: relative;
+    }
+    
+    .chat-input-wrapper i {
+      position: absolute;
+      left: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-tertiary);
+      font-size: 1rem;
+    }
+    
+    .chat-input-wrapper input {
+      width: 100%;
+      padding: 0.75rem 1rem 0.75rem 2.5rem;
+      border: none;
+      border-radius: 50px;
+      font-size: 0.95rem;
+      transition: var(--transition);
+      background: var(--chat-system);
+      color: white;
+    }
+    
+    .chat-input-wrapper input:focus {
+      outline: none;
+      box-shadow: 0 0 0 2px var(--primary);
+    }
+    
+    /* FIX: File input styling */
+    .chat-file-wrapper {
+      position: relative;
+      display: inline-block;
+    }
+    
+    .chat-file-label {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.5rem;
+      background: var(--chat-system);
+      border-radius: 50px;
+      cursor: pointer;
+      transition: var(--transition);
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+    }
+    
+    .chat-file-label:hover {
+      background: var(--primary);
+      color: white;
+    }
+    
+    .chat-file-label i {
+      font-size: 1.1rem;
+    }
+    
+    .chat-file-wrapper input[type="file"] {
+      position: absolute;
+      width: 0;
+      height: 0;
+      opacity: 0;
+    }
+    
+    #file-name {
+      margin-left: 0.5rem;
+      font-size: 0.85rem;
+      color: var(--text-tertiary);
+      max-width: 150px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    
+    .btn-chat-send {
+      padding: 0.75rem 2rem;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 50px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    .btn-chat-send:hover {
+      background: var(--primary-light);
+      transform: translateY(-2px);
+    }
+    
+    .chat-emoji-bar {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 1rem;
+      padding: 0.5rem 1rem;
+      background: var(--chat-incoming);
+      border-radius: 50px;
+      width: fit-content;
+      flex-wrap: wrap;
+    }
+    
+    .chat-emoji {
+      cursor: pointer;
+      font-size: 1.25rem;
+      transition: var(--transition);
+      padding: 0.25rem;
+      border-radius: 50%;
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .chat-emoji:hover {
+      background: rgba(255, 255, 255, 0.1);
+      transform: scale(1.2);
+    }
+    
+    .reply-preview {
+      background: var(--chat-incoming);
+      border-left: 3px solid var(--primary);
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      margin-bottom: 0.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+    }
+    
+    .users-online-panel {
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: 12px;
+      padding: 1rem;
+      margin-top: 1rem;
+      border: 1px solid var(--border);
+    }
+    
+    .users-online-title {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+    
+    .users-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    
+    .user-badge {
+      background: var(--chat-incoming);
+      padding: 0.25rem 0.75rem;
+      border-radius: 50px;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.8rem;
+      border: 1px solid var(--border);
+    }
+    
+    .user-badge .user-status {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+    
+    .user-badge .user-status.online {
+      background: #10b981;
+    }
+    
+    .user-badge .user-status.offline {
+      background: var(--chat-time);
+    }
+    
+    /* 20. WHATSAPP SECTION */
+    .whatsapp-section {
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      border-radius: 24px;
+      padding: 3rem;
+      margin: 2rem 0;
+      border: 1px solid var(--glass-border);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .whatsapp-section::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(37, 99, 235, 0.1) 0%, transparent 70%);
+      animation: rotate 60s linear infinite;
+    }
+    
+    .whatsapp-content {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 2rem;
+    }
+    
+    .whatsapp-text {
+      flex: 1;
+      min-width: 280px;
+    }
+    
+    .whatsapp-text h3 {
+      font-size: 2rem;
+      font-weight: 600;
+      color: white;
+      margin-bottom: 0.5rem;
+      letter-spacing: -0.02em;
+    }
+    
+    .whatsapp-text p {
+      color: rgba(255, 255, 255, 0.7);
+      font-size: 1.125rem;
+      line-height: 1.6;
+    }
+    
+    .whatsapp-buttons {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    
+    .btn-wa {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 1rem 2rem;
+      background: linear-gradient(135deg, #25D366, #128C7E);
+      color: white;
+      text-decoration: none;
+      border-radius: 50px;
+      font-weight: 600;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+      box-shadow: 0 8px 20px rgba(37, 211, 102, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      white-space: nowrap;
+    }
+    
+    .btn-wa:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 15px 30px rgba(37, 211, 102, 0.35);
+    }
+    
+    .btn-wa i {
+      font-size: 1.25rem;
+    }
+    
+    .btn-web {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 1rem 2rem;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      color: white;
+      text-decoration: none;
+      border-radius: 50px;
+      font-weight: 600;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      white-space: nowrap;
+    }
+    
+    .btn-web:hover {
+      background: rgba(255, 255, 255, 0.2);
+      transform: translateY(-3px);
+    }
+    
+    .btn-web i {
+      font-size: 1.25rem;
+    }
+    
+    /* 21. FOOTER */
+    footer {
+      background: var(--glass-bg);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      padding: 4rem 2rem 2rem;
+      margin-top: 4rem;
+    }
+    
+    .footer-content {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 3rem;
+    }
+    
+    .footer-brand h3 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 0.5rem;
+    }
+    
+    .footer-brand p {
+      color: var(--text-tertiary);
+      margin-bottom: 1rem;
+      font-size: 0.95rem;
+    }
+    
+    .footer-website-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 500;
+      margin-bottom: 1rem;
+      transition: var(--transition);
+    }
+    
+    .footer-website-link:hover {
+      gap: 0.75rem;
+      color: var(--primary-light);
+    }
+    
+    .footer-social {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-top: 1rem;
+    }
+    
+    .footer-social a {
+      width: 44px;
+      height: 44px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+      transition: var(--transition);
+      text-decoration: none;
+      font-size: 1.25rem;
+      border: 1px solid var(--border);
+    }
+    
+    .footer-social a:hover {
+      transform: translateY(-4px);
+      background: var(--surface-hover);
+      color: var(--primary);
+    }
+    
+    .social-username {
+      font-size: 0.8rem;
+      color: var(--text-tertiary);
+      margin-top: 0.5rem;
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    
+    .social-username span {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+    
+    .social-username i {
+      color: var(--primary);
+      font-size: 0.7rem;
+    }
+    
+    .footer-links h4 {
+      font-size: 1.125rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 1rem;
+    }
+    
+    .footer-links ul {
+      list-style: none;
+    }
+    
+    .footer-links li {
+      margin-bottom: 0.5rem;
+    }
+    
+    .footer-links a {
+      color: var(--text-tertiary);
+      text-decoration: none;
+      transition: var(--transition);
+      font-size: 0.95rem;
+    }
+    
+    .footer-links a:hover {
+      color: var(--primary);
+      padding-left: 4px;
+    }
+    
+    .footer-bottom {
+      max-width: 1280px;
+      margin: 3rem auto 0;
+      padding-top: 2rem;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      color: var(--text-tertiary);
+      font-size: 0.875rem;
+    }
+    
+    .footer-bottom a {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    
+    .footer-bottom .social-mention {
+      margin-top: 0.5rem;
+      font-size: 0.8rem;
+    }
+    
+    /* 22. FLOATING ELEMENTS */
+    .scroll-top {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      width: 48px;
+      height: 48px;
+      background: linear-gradient(135deg, var(--primary-light), var(--primary-dark));
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      cursor: pointer;
+      z-index: 99;
+      opacity: 0;
+      visibility: hidden;
+      transition: var(--transition);
+      box-shadow: 0 4px 20px rgba(37, 99, 235, 0.3);
+    }
+    
+    .scroll-top.visible {
+      opacity: 1;
+      visibility: visible;
+    }
+    
+    .scroll-top:hover {
+      transform: translateY(-4px) scale(1.1);
+    }
+    
+    .greeting-bubble {
+      position: fixed;
+      bottom: 24px;
+      left: 24px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 50px;
+      padding: 0.75rem 1.5rem;
+      box-shadow: var(--card-shadow);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      z-index: 99;
+      animation: bubbleFloat 3s ease-in-out infinite;
+    }
+    
+    @keyframes bubbleFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+    
+    .greeting-bubble i {
+      color: var(--primary);
+      font-size: 1.25rem;
+    }
+    
+    .greeting-bubble span {
+      color: var(--text-primary);
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+    
+    /* 23. ANIMATIONS */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    .fade-up {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    
+    .fade-up.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    
+    @keyframes rotate {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    
+    /* 24. MEDIA QUERIES */
+    @media (max-width: 768px) {
+      section {
+        padding: 4rem 1.5rem;
+      }
+      
+      .section-header h2 {
+        font-size: 2rem;
+      }
+      
+      .loading-logo h1 {
+        font-size: 3rem;
+      }
+      
+      .loading-content {
+        padding: 1.5rem;
+      }
+      
+      .loading-progress-container {
+        width: 260px;
+      }
+      
+      .whatsapp-section {
+        padding: 2rem;
+      }
+      
+      .whatsapp-content {
+        flex-direction: column;
+        text-align: center;
+      }
+      
+      .whatsapp-buttons {
+        justify-content: center;
+        width: 100%;
+      }
+      
+      .btn-wa, .btn-web {
+        width: 100%;
+        justify-content: center;
+      }
+      
+      .hamburger-menu {
+        top: 16px;
+        left: 16px;
+      }
+      
+      .user-menu {
+        top: 16px;
+        right: 16px;
+      }
+      
+      .sidebar {
+        width: 280px;
+      }
+      
+      .greeting-bubble {
+        bottom: 80px;
+        left: 16px;
+        padding: 0.5rem 1rem;
+        font-size: 0.875rem;
+      }
+      
+      .chat-header {
+        flex-direction: column;
+        gap: 1rem;
+        align-items: flex-start;
+      }
+      
+      .chat-bubble {
+        max-width: 85%;
+      }
+      
+      .chat-input-area {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      
+      .chat-input-wrapper {
+        width: 100%;
+      }
+      
+      .chat-file-wrapper {
+        width: 100%;
+      }
+      
+      .chat-file-label {
+        width: 100%;
+        justify-content: center;
+      }
+      
+      .btn-chat-send {
+        width: 100%;
+        justify-content: center;
+      }
+      
+      .chat-content img {
+        max-width: 150px;
+        max-height: 150px;
+      }
+      
+      .users-list {
+        max-height: 100px;
+        overflow-y: auto;
+      }
+      
+      .azka-profile-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .social-username {
+        justify-content: center;
+      }
+    }
+    
+    @media (max-width: 480px) {
+      .student-grid {
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      }
+      
+      .visitor-card {
+        padding: 2rem;
+      }
+      
+      .visitor-card h2 {
+        font-size: 1.5rem;
+      }
+      
+      .address-detail {
+        flex-direction: column;
+        text-align: center;
+      }
+      
+      .chat-emoji-bar {
+        flex-wrap: wrap;
+        width: 100%;
+        justify-content: center;
+      }
+      
+      .footer-social {
+        justify-content: center;
+      }
+      
+      .user-dropdown {
+        width: 300px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Background 3D Galaxy Ultimate -->
+  <div id="galaxy-background"></div>
+  
+  <!-- Overlay for sidebar -->
+  <div class="overlay" id="overlay"></div>
+  
+  <!-- Lightbox untuk gambar -->
+  <div class="lightbox" id="lightbox">
+    <span class="lightbox-close" id="lightbox-close">&times;</span>
+    <div class="lightbox-content" id="lightbox-content"></div>
+  </div>
+  
+  <!-- 1️⃣ LOADING SCREEN 3D -->
+  <div id="loading-screen">
+    <canvas id="loading-canvas"></canvas>
+    <div class="loading-content">
+      <div class="loading-logo">
+        <h1>CLASS SIXC</h1>
+        <p>SDN LAGOA 01</p>
+      </div>
+      <div class="loading-progress-container">
+        <div class="loading-progress-bar">
+          <div class="loading-progress-fill" id="progressFill"></div>
+        </div>
+        <div class="loading-stats">
+          <span class="loading-percent" id="percentCounter">0%</span>
+          <span class="loading-status" id="loadStatus">Initializing 3D Environment...</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- 2️⃣ VISITOR FORM PAGE -->
+  <div id="visitor-page">
+    <div class="visitor-card">
+      <div class="visitor-icon">
+        <i class="fas fa-graduation-cap"></i>
+      </div>
+      <h2>Welcome to<br>Class SixC Digital Space</h2>
+      <p>Enter your name to continue</p>
+      <div class="input-group">
+        <label for="visitorName">Your Name</label>
+        <input type="text" id="visitorNameInput" placeholder="e.g., John Doe" autocomplete="off">
+      </div>
+      <button class="btn-primary" id="enterClassBtn">
+        <i class="fas fa-arrow-right"></i> Enter Class
+      </button>
+      <div id="greeting-message"></div>
+    </div>
+  </div>
+  
+  <!-- 3️⃣ MAIN WEBSITE -->
+  <div id="main-website">
+    <!-- HAMBURGER MENU (TITIK TIGA KIRI ATAS) -->
+    <div class="hamburger-menu" id="hamburgerBtn">
+      <span></span>
+      <span></span>
+      <span></span>
+    </div>
+    
+    <!-- SIDEBAR NAVIGATION -->
+    <div class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <h3>Class SixC</h3>
+        <p>SDN Lagoa 01</p>
+      </div>
+      <nav class="sidebar-nav">
+        <ul>
+          <li><a href="#home"><i class="fas fa-home"></i> Home</a></li>
+          <li><a href="#about"><i class="fas fa-info-circle"></i> About Class SixC</a></li>
+          <li><a href="#school-info"><i class="fas fa-school"></i> School Information</a></li>
+          <li><a href="#students"><i class="fas fa-users"></i> Students</a></li>
+          <li><a href="#organization"><i class="fas fa-sitemap"></i> Class Organization</a></li>
+          <li><a href="#extracurricular"><i class="fas fa-futbol"></i> Extracurricular</a></li>
+          <li><a href="#memories"><i class="fas fa-images"></i> Memories</a></li>
+          <li><a href="#live-chat"><i class="fas fa-comments"></i> Live Chat</a></li>
+          <li><a href="#wa-channel"><i class="fab fa-whatsapp"></i> WhatsApp Channel</a></li>
+        </ul>
+      </nav>
+      <div class="sidebar-footer">
+        <p>© 2025 Class SixC Digital System</p>
+      </div>
+    </div>
+    
+    <!-- USER MENU (POJOK KANAN ATAS - KHUSUS AZKA) -->
+    <div class="user-menu" id="userMenu">
+      <div class="user-menu-button" id="userMenuBtn">
+        <i class="fas fa-crown"></i>
+      </div>
+      <div class="user-dropdown" id="userDropdown">
+        <div class="user-dropdown-header">
+          <h4><i class="fas fa-users"></i> Online/Offline Users</h4>
+          <div class="user-stats">
+            <span class="stat-online" id="onlineStat">Online: 0</span>
+            <span class="stat-offline" id="offlineStat">Offline: 0</span>
+          </div>
+        </div>
+        <div class="user-list" id="userDropdownList"></div>
+        <button class="view-azka-profile" id="viewAzkaProfile">
+          <i class="fas fa-star"></i> View My Profile (Azka)
+        </button>
+      </div>
+    </div>
+    
+    <!-- AZKA MODAL -->
+    <div class="azka-modal" id="azkaModal">
+      <div class="azka-modal-content">
+        <div class="azka-modal-header">
+          <h2><i class="fas fa-star"></i> AZKA DHAVIN ADHIYASTHA</h2>
+          <button class="close-azka-modal" id="closeAzkaModal"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="azka-modal-body">
+          <div class="azka-profile-grid">
+            <div class="azka-profile-sidebar">
+              <div class="azka-avatar-large">
+                <i class="fas fa-user-astronaut"></i>
+              </div>
+              <div class="azka-name-variants">
+                <h3>Known as:</h3>
+                <div class="variant-tags">
+                  <span class="variant-tag">AZKA DHAVIN ADHIYASTHA</span>
+                  <span class="variant-tag">ZKA</span>
+                  <span class="variant-tag">DAPIN</span>
+                  <span class="variant-tag">AZKA</span>
+                  <span class="variant-tag">DHAVIN</span>
+                  <span class="variant-tag">ADHIYASTHA</span>
+                </div>
+              </div>
+              <div class="azka-stats">
+                <div class="stat-item">
+                  <span class="stat-label">Total Messages</span>
+                  <span class="stat-value" id="azkaMessageCount">0</span>
+                </div>
+                <div class="stat-item">
+                  <span class="stat-label">Join Count</span>
+                  <span class="stat-value" id="azkaJoinCount">0</span>
+                </div>
+                <div class="stat-item">
+                  <span class="stat-label">Last Seen</span>
+                  <span class="stat-value" id="azkaLastSeen">Never</span>
+                </div>
+                <div class="stat-item">
+                  <span class="stat-label">Status</span>
+                  <span class="stat-value" id="azkaStatus">Offline</span>
+                </div>
+              </div>
+            </div>
+            <div class="azka-main-content">
+              <div class="azka-section">
+                <h4><i class="fas fa-comments"></i> Azka's Chat History</h4>
+                <div class="azka-chat-history" id="azkaChatHistory"></div>
+              </div>
+              <div class="azka-section">
+                <h4><i class="fas fa-history"></i> Activity Log (All Users)</h4>
+                <div class="azka-activity-log" id="azkaActivityLog"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- HERO SECTION -->
+    <section id="home" class="hero">
+      <div class="hero-content">
+        <h1>CLASS SIXC</h1>
+        <div class="hero-sub">SDN Lagoa 01 – North Jakarta</div>
+        <div id="typewriter">
+          <span class="cursor"></span>
+        </div>
+      </div>
+    </section>
+    
+    <!-- MARQUEE -->
+    <div class="marquee-section">
+      <div class="marquee-text">
+        <span>Welcome to Class SixC — SDN Lagoa 01 North Jakarta</span>
+        <span>Follow @sixx_c01 on Instagram • Follow @theclassix_space on TikTok</span>
+        <span>30 Students • 1 Teacher • Endless Memories</span>
+        <span>Welcome to Class SixC — SDN Lagoa 01 North Jakarta</span>
+        <span>Follow @sixx_c01 on Instagram • Follow @theclassix_space on TikTok</span>
+        <span>30 Students • 1 Teacher • Endless Memories</span>
+      </div>
+    </div>
+    
+    <!-- ABOUT SECTION -->
+    <div id="about" style="scroll-margin-top: 60px;"></div>
+    
+    <!-- SCHOOL INFORMATION -->
+    <section id="school-info">
+      <div class="section-header">
+        <h2>School Information</h2>
+        <p>Complete information about SDN Lagoa 01 and Class SixC</p>
+      </div>
+      <div class="info-grid">
+        <div class="info-card fade-up">
+          <div class="info-icon"><i class="fas fa-school"></i></div>
+          <h3>SDN Lagoa 01</h3>
+          <p>Jl. Menteng No. 2-4, RT 001/09<br>Kelurahan Lagoa, Kecamatan Koja<br>Jakarta Utara, DKI Jakarta 14270</p>
+        </div>
+        <div class="info-card fade-up">
+          <div class="info-icon"><i class="fas fa-map-pin"></i></div>
+          <h3>Location</h3>
+          <p>North Jakarta – Indonesia<br>Near Koja Bus Terminal<br>Accessible via Transjakarta</p>
+        </div>
+        <div class="info-card fade-up">
+          <div class="info-icon"><i class="fas fa-users"></i></div>
+          <h3>Class SixC</h3>
+          <p>Total Students: 30<br>Wali Kelas: Mis Astika<br>Academic Year: 2024/2025</p>
+        </div>
+      </div>
+    </section>
+    
+    <!-- GOOGLE MAPS -->
+    <section style="padding-top: 0;">
+      <div class="map-container fade-up">
+        <div class="map-wrapper">
+          <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3966.431437148098!2d106.91320347501935!3d-6.149972793854366!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e6a1f8b3c3b7c2f%3A0x9b8a7c5d2e1f0a8!2sSDN%20Lagoa%2001!5e0!3m2!1sen!2sid!4v1710254876543"></iframe>
+        </div>
+        <div class="map-actions">
+          <div class="address-detail">
+            <i class="fas fa-map-marker-alt"></i>
+            <span>Jl. Menteng No. 2-4, RT 001/09, Kelurahan Lagoa, Kecamatan Koja, Kota Jakarta Utara, DKI Jakarta 14270</span>
+          </div>
+          <a href="https://maps.google.com/?q=SDN+Lagoa+01+Jakarta" target="_blank" class="btn-outline">
+            <i class="fas fa-external-link-alt"></i> Open in Google Maps
+          </a>
+        </div>
+      </div>
+    </section>
+    
+    <!-- STUDENTS DIRECTORY -->
+    <section id="students">
+      <div class="section-header">
+        <h2>Students of Class SixC</h2>
+        <p>Meet the 30 amazing students of Class SixC</p>
+      </div>
+      <div class="student-grid" id="studentList"></div>
+    </section>
+    
+    <!-- CLASS ORGANIZATION -->
+    <section id="organization">
+      <div class="section-header">
+        <h2>Class Organization</h2>
+        <p>Class SixC leadership structure</p>
+      </div>
+      <div class="org-grid">
+        <div class="org-card fade-up">
+          <div class="org-icon"><i class="fas fa-chalkboard-teacher"></i></div>
+          <h3>Wali Murid</h3>
+          <p>Mis Astika</p>
+        </div>
+        <div class="org-card fade-up">
+          <div class="org-icon"><i class="fas fa-crown"></i></div>
+          <h3>Ketua Kelas</h3>
+          <p>Muhammad Mandala Adiputra</p>
+        </div>
+        <div class="org-card fade-up">
+          <div class="org-icon"><i class="fas fa-user-tie"></i></div>
+          <h3>Wakil Ketua</h3>
+          <p>Khairul Azzam Kusuma</p>
+        </div>
+        <div class="org-card fade-up">
+          <div class="org-icon"><i class="fas fa-coins"></i></div>
+          <h3>Bendahara</h3>
+          <p>Qiara Sofyan Asy Syifa</p>
+        </div>
+        <div class="org-card fade-up">
+          <div class="org-icon"><i class="fas fa-pen"></i></div>
+          <h3>Sekretaris</h3>
+          <p>Nazril Djunaedi</p>
+        </div>
+        <div class="org-card fade-up">
+          <div class="org-icon"><i class="fas fa-broom"></i></div>
+          <h3>Kebersihan</h3>
+          <p>Fathia Eri Ameera</p>
+        </div>
+        <div class="org-card fade-up">
+          <div class="org-icon"><i class="fas fa-shield-alt"></i></div>
+          <h3>Keamanan</h3>
+          <p>Mohamad Raditya Sigit<br>Afrans Maulana Jaya<br>Angguni Uhibbuki Fillah<br>Keisya Shafira</p>
+        </div>
+      </div>
+    </section>
+    
+    <!-- EXTRACURRICULAR -->
+    <section id="extracurricular">
+      <div class="section-header">
+        <h2>Extracurricular Activities</h2>
+        <p>Talents and interests of Class SixC students</p>
+      </div>
+      <div class="extra-grid">
+        <div class="extra-card fade-up">
+          <div class="extra-emoji">🎖️</div>
+          <h3>Paskibra</h3>
+          <ul>
+            <li>Azka Dhavin Adhyastha</li>
+            <li>Khairul Azzam Kusuma</li>
+            <li>Khalil Wahyu Atharfaizi</li>
+          </ul>
+        </div>
+        <div class="extra-card fade-up">
+          <div class="extra-emoji">🥋</div>
+          <h3>Silat</h3>
+          <ul>
+            <li>Mohamad Raditya Sigit</li>
+            <li>Rikenzi Attilariq Kurniawan</li>
+            <li>Nazril Djunaedi</li>
+          </ul>
+        </div>
+        <div class="extra-card fade-up">
+          <div class="extra-emoji">🥁</div>
+          <h3>Marawis</h3>
+          <ul>
+            <li>Muhammad Mandala Adiputra</li>
+          </ul>
+        </div>
+        <div class="extra-card fade-up">
+          <div class="extra-emoji">💃</div>
+          <h3>Tari</h3>
+          <ul>
+            <li>Qiara Sofyan Asy Syifa</li>
+            <li>Fathia Eri Ameera</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+    
+    <!-- MEMORIES TIMELINE -->
+    <section id="memories">
+      <div class="section-header">
+        <h2>Class Memories</h2>
+        <p>Our journey together in Class SixC</p>
+      </div>
+      <div class="timeline-grid">
+        <div class="memory-card fade-up">
+          <div class="memory-emoji">📘</div>
+          <h4>Beginning of Grade 6</h4>
+          <p>First day of school</p>
+        </div>
+        <div class="memory-card fade-up">
+          <div class="memory-emoji">🏫</div>
+          <h4>School Activities</h4>
+          <p>Learning and growing together</p>
+        </div>
+        <div class="memory-card fade-up">
+          <div class="memory-emoji">🤝</div>
+          <h4>Friendship Moments</h4>
+          <p>Building lasting bonds</p>
+        </div>
+        <div class="memory-card fade-up">
+          <div class="memory-emoji">📚</div>
+          <h4>Study Together</h4>
+          <p>Group study sessions</p>
+        </div>
+        <div class="memory-card fade-up">
+          <div class="memory-emoji">🎓</div>
+          <h4>Graduation Preparation</h4>
+          <p>Preparing for the next chapter</p>
+        </div>
+      </div>
+    </section>
+    
+    <!-- LIVE CHAT (DENGAN UPLOAD FILE FIX) -->
+    <section id="live-chat">
+      <div class="section-header">
+        <h2>Live Chat Room</h2>
+        <p>WhatsApp-like real-time chat • Upload images and videos</p>
+      </div>
+      <div class="chat-section">
+        <div class="chat-header">
+          <div class="chat-title">
+            <h3>💬 Class SixC Chat</h3>
+            <div class="online-users">
+              <span class="online-dot"></span>
+              <span class="online-count" id="online-count">0</span>
+              <span>online</span>
+            </div>
+          </div>
+        </div>
+        
+        <div class="chat-container">
+          <div class="chat-messages" id="chatMessages"></div>
+          
+          <!-- Emoji quick access -->
+          <div class="chat-emoji-bar">
+            <span class="chat-emoji" data-emoji="😊">😊</span>
+            <span class="chat-emoji" data-emoji="😎">😎</span>
+            <span class="chat-emoji" data-emoji="🐶">🐶</span>
+            <span class="chat-emoji" data-emoji="💕">💕</span>
+            <span class="chat-emoji" data-emoji="😄">😄</span>
+            <span class="chat-emoji" data-emoji="😂">😂</span>
+            <span class="chat-emoji" data-emoji="😘">😘</span>
+            <span class="chat-emoji" data-emoji="😡">😡</span>
+            <span class="chat-emoji" data-emoji="😞">😞</span>
+          </div>
+          
+          <!-- Chat input area -->
+          <div class="chat-input-area">
+            <div class="chat-input-wrapper">
+              <i class="fas fa-smile"></i>
+              <input type="text" id="chatMsgInput" placeholder="Type a message...">
+            </div>
+            
+            <div class="chat-file-wrapper">
+              <label for="chatFile" class="chat-file-label">
+                <i class="fas fa-paperclip"></i> Pilih File
+              </label>
+              <input type="file" id="chatFile" accept="image/*,video/*">
+              <span id="file-name"></span>
+            </div>
+            
+            <button class="btn-chat-send" id="sendChatBtn">
+              <i class="fas fa-paper-plane"></i> Send
+            </button>
+          </div>
+          
+          <!-- Users online list -->
+          <div class="users-online-panel">
+            <div class="users-online-title">
+              <i class="fas fa-users"></i> <span>Online Now</span>
+            </div>
+            <div class="users-list" id="users-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    
+    <!-- WHATSAPP SECTION -->
+    <section id="wa-channel">
+      <div class="whatsapp-section">
+        <div class="whatsapp-content">
+          <div class="whatsapp-text">
+            <h3>Ikuti saluran theclassSix_spaCe</h3>
+            <p>Dapatkan update terbaru dari Class SixC di WhatsApp</p>
+          </div>
+          <div class="whatsapp-buttons">
+            <a href="https://whatsapp.com/channel/0029Vb1OsOpCHDyjuS3hLO2Y" target="_blank" class="btn-wa">
+              <i class="fab fa-whatsapp"></i> Join WhatsApp Channel
+            </a>
+            <a href="https://kelas-6c-sdn-lagoa.youware.app" target="_blank" class="btn-web">
+              <i class="fas fa-globe"></i> Kunjungi Website
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+    
+    <!-- FOOTER -->
+    <footer>
+      <div class="footer-content">
+        <div class="footer-brand">
+          <h3>Class SixC</h3>
+          <p>SDN Lagoa 01<br>North Jakarta, Indonesia</p>
+          <a href="https://kelas-6c-sdn-lagoa.youware.app" target="_blank" class="footer-website-link">
+            <i class="fas fa-globe"></i> kelas-6c-sdn-lagoa.youware.app
+          </a>
+          <div class="footer-social">
+            <a href="https://instagram.com/sixx_c01" target="_blank"><i class="fab fa-instagram"></i></a>
+            <a href="https://tiktok.com/@theclassix_space" target="_blank"><i class="fab fa-tiktok"></i></a>
+            <a href="#"><i class="fab fa-youtube"></i></a>
+          </div>
+          <div class="social-username">
+            <span><i class="fas fa-at"></i> @sixx_c01</span>
+            <span><i class="fab fa-tiktok"></i> @theclassix_space</span>
+          </div>
+        </div>
+        <div class="footer-links">
+          <h4>Quick Links</h4>
+          <ul>
+            <li><a href="#home">Home</a></li>
+            <li><a href="#students">Students</a></li>
+            <li><a href="#organization">Organization</a></li>
+            <li><a href="#live-chat">Live Chat</a></li>
+          </ul>
+        </div>
+        <div class="footer-links">
+          <h4>Address</h4>
+          <ul>
+            <li>Jl. Menteng No. 2-4, RT 001/09</li>
+            <li>Kelurahan Lagoa, Kecamatan Koja</li>
+            <li>Kota Jakarta Utara, DKI Jakarta</li>
+            <li>14270, Indonesia</li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2025 Class SixC Digital System. All rights reserved.</p>
+        <p class="social-mention">
+          <i class="fab fa-instagram"></i> @sixx_c01 • <i class="fab fa-tiktok"></i> @theclassix_space
+        </p>
+      </div>
+    </footer>
+    
+    <!-- FLOATING ELEMENTS -->
+    <div class="scroll-top" id="scrollTop">
+      <i class="fas fa-arrow-up"></i>
+    </div>
+    <div class="greeting-bubble" id="greetingBubble">
+      <i class="fas fa-hand-wave"></i> <span>Welcome to Class SixC!</span>
+    </div>
+  </div>
+  
+  <script>
+    (function() {
+      // ============================================
+      // 3D GALAXY BACKGROUND DENGAN WARNA PLANET
+      // ============================================
+      
+      function initGalaxy() {
+        const container = document.getElementById('galaxy-background');
+        
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x03030a);
+        scene.fog = new THREE.FogExp2(0x03030a, 0.0015);
+        
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.set(0, 5, 40);
+        
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        container.appendChild(renderer.domElement);
+        
+        // Lighting - PENTING untuk warna planet
+        const ambientLight = new THREE.AmbientLight(0x404060);
+        scene.add(ambientLight);
+        
+        const dirLight = new THREE.DirectionalLight(0xffffff, 1.5);
+        dirLight.position.set(5, 10, 7);
+        scene.add(dirLight);
+        
+        const dirLight2 = new THREE.DirectionalLight(0xffaa88, 1);
+        dirLight2.position.set(-5, 0, 10);
+        scene.add(dirLight2);
+        
+        // Stars
+        const starsGeo = new THREE.BufferGeometry();
+        const starsCount = 5000;
+        const starsPos = new Float32Array(starsCount * 3);
+        
+        for (let i = 0; i < starsCount * 3; i += 3) {
+          starsPos[i] = (Math.random() - 0.5) * 200;
+          starsPos[i+1] = (Math.random() - 0.5) * 200;
+          starsPos[i+2] = (Math.random() - 0.5) * 200;
+        }
+        
+        starsGeo.setAttribute('position', new THREE.BufferAttribute(starsPos, 3));
+        const starsMat = new THREE.PointsMaterial({ color: 0xffffff, size: 0.2 });
+        const stars = new THREE.Points(starsGeo, starsMat);
+        scene.add(stars);
+        
+        // Matahari
+        const sunGeo = new THREE.SphereGeometry(2.5, 32, 32);
+        const sunMat = new THREE.MeshStandardMaterial({ 
+          color: 0xffaa33, 
+          emissive: 0xff5500,
+          emissiveIntensity: 1.5
+        });
+        const sun = new THREE.Mesh(sunGeo, sunMat);
+        sun.position.set(0, 0, -30);
+        scene.add(sun);
+        
+        // Planet-planet dengan warna yang benar
+        const planets = [
+          { color: 0xaaaaaa, size: 0.4, distance: 6 }, // Merkurius - abu-abu
+          { color: 0xffaa66, size: 0.5, distance: 9 }, // Venus - kuning
+          { color: 0x2288ff, size: 0.55, distance: 12 }, // Bumi - biru
+          { color: 0xff6633, size: 0.45, distance: 15 }, // Mars - merah
+          { color: 0xcc8866, size: 1.0, distance: 19 }, // Jupiter - coklat
+          { color: 0xeeddbb, size: 0.9, distance: 23 }, // Saturnus - krem
+          { color: 0x66ccff, size: 0.8, distance: 27 }, // Uranus - cyan
+          { color: 0x3366ff, size: 0.75, distance: 31 } // Neptunus - biru tua
+        ];
+        
+        const planetMeshes = [];
+        
+        planets.forEach((planet, i) => {
+          const geo = new THREE.SphereGeometry(planet.size, 32, 32);
+          const mat = new THREE.MeshStandardMaterial({ 
+            color: planet.color,
+            emissive: 0x222222,
+            roughness: 0.4,
+            metalness: 0.1
+          });
+          const mesh = new THREE.Mesh(geo, mat);
+          
+          const angle = (i / planets.length) * Math.PI * 2;
+          mesh.position.x = Math.cos(angle) * planet.distance;
+          mesh.position.z = Math.sin(angle) * planet.distance;
+          mesh.position.y = (Math.random() - 0.5) * 2;
+          
+          scene.add(mesh);
+          planetMeshes.push({ mesh, distance: planet.distance, speed: 0.005 + (i * 0.001), angle });
+        });
+        
+        // Saturnus ring (khusus planet index 5)
+        const ringGeo = new THREE.TorusGeometry(1.2, 0.1, 16, 100);
+        const ringMat = new THREE.MeshStandardMaterial({ color: 0xccaa88, emissive: 0x332211 });
+        const ring = new THREE.Mesh(ringGeo, ringMat);
+        ring.rotation.x = Math.PI / 2;
+        ring.rotation.z = 0.3;
+        ring.position.set(23, 0, 0);
+        scene.add(ring);
+        
+        // Animation
+        let time = 0;
+        
+        function animate() {
+          requestAnimationFrame(animate);
+          
+          time += 0.005;
+          
+          stars.rotation.y += 0.0001;
+          
+          planetMeshes.forEach(p => {
+            p.angle += p.speed;
+            p.mesh.position.x = Math.cos(p.angle) * p.distance;
+            p.mesh.position.z = Math.sin(p.angle) * p.distance;
+            p.mesh.rotation.y += 0.01;
+          });
+          
+          // Ring mengikuti Saturnus
+          if (planetMeshes[5]) {
+            ring.position.x = planetMeshes[5].mesh.position.x;
+            ring.position.z = planetMeshes[5].mesh.position.z;
+            ring.position.y = planetMeshes[5].mesh.position.y;
+          }
+          
+          camera.position.x = Math.sin(time * 0.1) * 5;
+          camera.position.y = 3 + Math.sin(time * 0.15) * 2;
+          camera.position.z = 40 + Math.cos(time * 0.2) * 5;
+          camera.lookAt(0, 2, 0);
+          
+          renderer.render(scene, camera);
+        }
+        
+        animate();
+        
+        window.addEventListener('resize', () => {
+          camera.aspect = window.innerWidth / window.innerHeight;
+          camera.updateProjectionMatrix();
+          renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+      }
+      
+      // ============================================
+      // LOADING SCREEN 3D
+      // ============================================
+      
+      function initLoadingScreen() {
+        const canvas = document.getElementById('loading-canvas');
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x0a0a0a);
+        
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.z = 15;
+        
+        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(window.devicePixelRatio);
+        
+        // Lighting
+        const light = new THREE.PointLight(0xffffff, 1, 20);
+        light.position.set(2, 3, 4);
+        scene.add(light);
+        
+        const light2 = new THREE.PointLight(0x2563eb, 1, 20);
+        light2.position.set(-2, -1, 3);
+        scene.add(light2);
+        
+        // Particles
+        const particlesGeo = new THREE.BufferGeometry();
+        const particlesCount = 1000;
+        const posArray = new Float32Array(particlesCount * 3);
+        
+        for (let i = 0; i < particlesCount * 3; i += 3) {
+          posArray[i] = (Math.random() - 0.5) * 50;
+          posArray[i+1] = (Math.random() - 0.5) * 50;
+          posArray[i+2] = (Math.random() - 0.5) * 30;
+        }
+        
+        particlesGeo.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+        const particlesMat = new THREE.PointsMaterial({ color: 0xffffff, size: 0.1 });
+        const particles = new THREE.Points(particlesGeo, particlesMat);
+        scene.add(particles);
+        
+        // Center object
+        const geo = new THREE.IcosahedronGeometry(2, 1);
+        const mat = new THREE.MeshPhongMaterial({ color: 0x2563eb, wireframe: true, emissive: 0x1e3a8a });
+        const mesh = new THREE.Mesh(geo, mat);
+        scene.add(mesh);
+        
+        function animate() {
+          requestAnimationFrame(animate);
+          mesh.rotation.x += 0.005;
+          mesh.rotation.y += 0.01;
+          particles.rotation.y += 0.0005;
+          renderer.render(scene, camera);
+        }
+        
+        animate();
+        
+        window.addEventListener('resize', () => {
+          camera.aspect = window.innerWidth / window.innerHeight;
+          camera.updateProjectionMatrix();
+          renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+      }
+      
+      // Initialize both
+      initLoadingScreen();
+      initGalaxy();
+      
+      // ============================================
+      // FIREBASE CONFIG
+      // ============================================
+      
+      const firebaseConfig = {
+        apiKey: "AIzaSyBpQVzJqJzJjJjJjJjJjJjJjJjJjJjJjJj",
+        authDomain: "class-sixc-chat.firebaseapp.com",
+        databaseURL: "https://class-sixc-chat-default-rtdb.firebaseio.com",
+        projectId: "class-sixc-chat",
+        storageBucket: "class-sixc-chat.appspot.com",
+        messagingSenderId: "123456789012",
+        appId: "1:123456789012:web:1234567890123456789012"
+      };
+      
+      let database;
+      let messagesRef;
+      let usersRef;
+      let activityRef;
+      
+      if (typeof firebase !== 'undefined') {
+        firebase.initializeApp(firebaseConfig);
+        database = firebase.database();
+        messagesRef = database.ref('chat_messages');
+        usersRef = database.ref('online_users');
+        activityRef = database.ref('user_activity');
+      }
+      
+      // ============================================
+      // ELEMENTS
+      // ============================================
+      
+      const loadingScreen = document.getElementById('loading-screen');
+      const progressFill = document.getElementById('progressFill');
+      const percentCounter = document.getElementById('percentCounter');
+      const loadStatus = document.getElementById('loadStatus');
+      const visitorPage = document.getElementById('visitor-page');
+      const mainWeb = document.getElementById('main-website');
+      const nameInput = document.getElementById('visitorNameInput');
+      const enterBtn = document.getElementById('enterClassBtn');
+      const greetingMsg = document.getElementById('greeting-message');
+      const greetingBubble = document.getElementById('greetingBubble');
+      const studentList = document.getElementById('studentList');
+      const typewriterEl = document.getElementById('typewriter');
+      const scrollTopBtn = document.getElementById('scrollTop');
+      
+      // Chat elements
+      const chatMsgInput = document.getElementById('chatMsgInput');
+      const sendChatBtn = document.getElementById('sendChatBtn');
+      const chatMessagesDiv = document.getElementById('chatMessages');
+      const fileInput = document.getElementById('chatFile');
+      const fileNameSpan = document.getElementById('file-name');
+      const emojiButtons = document.querySelectorAll('.chat-emoji');
+      const onlineCountSpan = document.getElementById('online-count');
+      const usersListDiv = document.getElementById('users-list');
+      
+      // User menu
+      const userMenu = document.getElementById('userMenu');
+      const userMenuBtn = document.getElementById('userMenuBtn');
+      const userDropdown = document.getElementById('userDropdown');
+      const userDropdownList = document.getElementById('userDropdownList');
+      const onlineStat = document.getElementById('onlineStat');
+      const offlineStat = document.getElementById('offlineStat');
+      const viewAzkaProfile = document.getElementById('viewAzkaProfile');
+      
+      // Azka modal
+      const azkaModal = document.getElementById('azkaModal');
+      const closeAzkaModal = document.getElementById('closeAzkaModal');
+      const azkaMessageCount = document.getElementById('azkaMessageCount');
+      const azkaJoinCount = document.getElementById('azkaJoinCount');
+      const azkaLastSeen = document.getElementById('azkaLastSeen');
+      const azkaStatus = document.getElementById('azkaStatus');
+      const azkaChatHistory = document.getElementById('azkaChatHistory');
+      const azkaActivityLog = document.getElementById('azkaActivityLog');
+      
+      // Hamburger menu
+      const hamburgerBtn = document.getElementById('hamburgerBtn');
+      const sidebar = document.getElementById('sidebar');
+      const overlay = document.getElementById('overlay');
+      
+      // Lightbox
+      const lightbox = document.getElementById('lightbox');
+      const lightboxContent = document.getElementById('lightbox-content');
+      const lightboxClose = document.getElementById('lightbox-close');
+      
+      // Data
+      const students = [
+        "AFRANS MAULANA JAYA", "ALMAIRA AZ ZAHRA", "AMYRA MAHYA FAUZIYYAH",
+        "ANGGUNI UHIBBUKI FILLAH", "AURELLIA NUR ZAHWA", "AURORA ZUVYINA AGISTRI",
+        "AZKA DHAVIN ADHIYASTHA", "FATHIA ERI AMEERA", "GHANI AL FAIQ",
+        "KEISYA SHAFIRA", "KHAIRUL AZZAM KUSUMA", "KHALIL WAHYU ATHARFAIZI",
+        "MARISA BILQIS ZAHRA", "MEYDINA ALICIA KIRANA", "MIRZA ALIFIANDRA",
+        "MOHAMAD RADITYA SIGIT", "MUHAMAD ZICO HENDRIADI", "MUHAMMAD ASYRAF AL ISYRAF",
+        "MUHAMMAD DELVIAN", "MUHAMMAD MANDALA ADIPUTRA", "NADHIRA ZIVA AZZAHRA",
+        "NAVISYAH ARIYANTI PUTRI", "NAZRIL DJUNAEDI", "NOVITA ANI DZAHRINI",
+        "QIARA SOFYAN ASY SYIFA", "RIKENZI ATTILARIQ KURNIAWAN", "SABATIAN ARANDYO MANIK",
+        "SABRINA BATRISYA NUR AMEERA", "SHAFWAN ARYA DZAKY", "VIOLA ELMARA"
+      ];
+      
+      const azkaVariants = ['azka', 'zka', 'dapin', 'dhavin', 'adhiyastha'];
+      
+      let chatUser = 'Explorer';
+      let isAzkaUser = false;
+      let currentUser = { id: '', name: '' };
+      let allUsers = [];
+      let allActivities = [];
+      let progress = 0;
+      
+      // ============================================
+      // LOADING ANIMATION
+      // ============================================
+      
+      const loadingInterval = setInterval(() => {
+        progress += 2;
+        if (progressFill) progressFill.style.width = progress + '%';
+        if (percentCounter) percentCounter.innerText = progress + '%';
+        
+        if (progress === 30) loadStatus.innerText = 'Loading particles...';
+        if (progress === 60) loadStatus.innerText = 'Building galaxy...';
+        if (progress === 90) loadStatus.innerText = 'Almost there...';
+        
+        if (progress >= 100) {
+          clearInterval(loadingInterval);
+          setTimeout(() => {
+            loadingScreen.classList.add('fade-out');
+            setTimeout(() => {
+              loadingScreen.style.display = 'none';
+              visitorPage.style.display = 'flex';
+            }, 1000);
+          }, 300);
+        }
+      }, 40);
+      
+      // ============================================
+      // VISITOR FORM
+      // ============================================
+      
+      enterBtn.addEventListener('click', () => {
+        let name = nameInput.value.trim();
+        if (name === '') name = 'Explorer';
+        
+        const lowerName = name.toLowerCase();
+        isAzkaUser = azkaVariants.some(v => lowerName.includes(v));
+        
+        chatUser = name;
+        localStorage.setItem('sixc_visitor', name);
+        
+        if (greetingMsg) greetingMsg.innerText = `Hello ${name}, welcome!`;
+        
+        if (greetingBubble) {
+          if (isAzkaUser) {
+            greetingBubble.innerHTML = '<i class="fas fa-crown" style="color: #ff6b6b;"></i><span>Welcome Azka! You have special access</span>';
+            userMenu.classList.add('azka-visible');
+          } else {
+            greetingBubble.innerHTML = `<i class="fas fa-hand-wave"></i><span>Hello ${name}, welcome!</span>`;
+          }
+        }
+        
+        currentUser = {
+          id: 'user_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9),
+          name: chatUser
+        };
+        
+        visitorPage.style.display = 'none';
+        mainWeb.style.display = 'block';
+        
+        if (database) {
+          usersRef.child(currentUser.id).set({
+            name: chatUser,
+            status: 'online',
+            lastSeen: firebase.database.ServerValue.TIMESTAMP
+          });
+          
+          usersRef.child(currentUser.id).onDisconnect().update({
+            status: 'offline',
+            lastSeen: firebase.database.ServerValue.TIMESTAMP
+          });
+          
+          activityRef.push({
+            userId: currentUser.id,
+            userName: chatUser,
+            type: 'join',
+            timestamp: firebase.database.ServerValue.TIMESTAMP
+          });
+          
+          messagesRef.orderByChild('timestamp').on('child_added', (snapshot) => {
+            const msg = snapshot.val();
+            displayMessage(msg);
+          });
+          
+          usersRef.on('value', (snapshot) => {
+            const users = snapshot.val();
+            allUsers = [];
+            let online = 0, offline = 0;
+            
+            for (let id in users) {
+              allUsers.push(users[id]);
+              if (users[id].status === 'online') online++;
+              else offline++;
+            }
+            
+            if (onlineCountSpan) onlineCountSpan.textContent = online;
+            updateUsersList(allUsers);
+            
+            if (isAzkaUser) {
+              if (onlineStat) onlineStat.textContent = `Online: ${online}`;
+              if (offlineStat) offlineStat.textContent = `Offline: ${offline}`;
+              updateUserDropdown(allUsers);
+            }
+          });
+          
+          activityRef.orderByChild('timestamp').limitToLast(100).on('child_added', (snapshot) => {
+            const activity = snapshot.val();
+            allActivities.push(activity);
+            if (isAzkaUser) updateAzkaProfile();
+          });
+        } else {
+          const saved = localStorage.getItem('sixc_chat_messages');
+          if (saved) {
+            const msgs = JSON.parse(saved);
+            msgs.forEach(msg => displayMessage(msg));
+          }
+        }
+        
+        renderStudentCards();
+        setupScrollObserver();
+        startTypewriter();
+      });
+      
+      // ============================================
+      // LIGHTBOX FUNCTIONS
+      // ============================================
+      
+      function openLightbox(src, isVideo = false) {
+        lightbox.classList.add('active');
+        if (isVideo) {
+          lightboxContent.innerHTML = `<video src="${src}" controls autoplay style="max-width:100%; max-height:90vh;"></video>`;
+        } else {
+          lightboxContent.innerHTML = `<img src="${src}" style="max-width:100%; max-height:90vh;">`;
+        }
+      }
+      
+      if (lightboxClose) {
+        lightboxClose.addEventListener('click', () => {
+          lightbox.classList.remove('active');
+          lightboxContent.innerHTML = '';
+        });
+      }
+      
+      if (lightbox) {
+        lightbox.addEventListener('click', (e) => {
+          if (e.target === lightbox) {
+            lightbox.classList.remove('active');
+            lightboxContent.innerHTML = '';
+          }
+        });
+      }
+      
+      // ============================================
+      // HAMBURGER MENU
+      // ============================================
+      
+      if (hamburgerBtn && sidebar && overlay) {
+        hamburgerBtn.addEventListener('click', () => {
+          hamburgerBtn.classList.toggle('active');
+          sidebar.classList.toggle('open');
+          overlay.classList.toggle('active');
+        });
+        
+        overlay.addEventListener('click', () => {
+          hamburgerBtn.classList.remove('active');
+          sidebar.classList.remove('open');
+          overlay.classList.remove('active');
+        });
+        
+        document.querySelectorAll('.sidebar-nav a').forEach(link => {
+          link.addEventListener('click', (e) => {
+            e.preventDefault();
+            const targetId = link.getAttribute('href');
+            const targetEl = document.querySelector(targetId);
+            if (targetEl) targetEl.scrollIntoView({ behavior: 'smooth' });
+            
+            hamburgerBtn.classList.remove('active');
+            sidebar.classList.remove('open');
+            overlay.classList.remove('active');
+          });
+        });
+      }
+      
+      // ============================================
+      // USER MENU (AZKA ONLY)
+      // ============================================
+      
+      if (userMenuBtn && userDropdown) {
+        userMenuBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          userDropdown.classList.toggle('show');
+        });
+        
+        document.addEventListener('click', (e) => {
+          if (userMenu && !userMenu.contains(e.target)) {
+            userDropdown.classList.remove('show');
+          }
+        });
+      }
+      
+      if (viewAzkaProfile) {
+        viewAzkaProfile.addEventListener('click', () => {
+          azkaModal.classList.add('active');
+          document.body.classList.add('modal-open');
+          userDropdown.classList.remove('show');
+          updateAzkaProfile();
+        });
+      }
+      
+      if (closeAzkaModal) {
+        closeAzkaModal.addEventListener('click', () => {
+          azkaModal.classList.remove('active');
+          document.body.classList.remove('modal-open');
+        });
+      }
+      
+      if (azkaModal) {
+        azkaModal.addEventListener('click', (e) => {
+          if (e.target === azkaModal) {
+            azkaModal.classList.remove('active');
+            document.body.classList.remove('modal-open');
+          }
+        });
+      }
+      
+      // ============================================
+      // CHAT FUNCTIONS (DENGAN UPLOAD FILE FIX)
+      // ============================================
+      
+      function displayMessage(msg) {
+        if (!chatMessagesDiv) return;
+        
+        const bubble = document.createElement('div');
+        const type = msg.sender === chatUser ? 'outgoing' : 'incoming';
+        bubble.className = `chat-bubble ${type}`;
+        
+        const time = msg.timestamp ? new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'now';
+        
+        let content = msg.text || '';
+        
+        // Cek apakah ini gambar dan tambahkan click event
+        if (content.includes('<img')) {
+          // Gambar akan memiliki click event setelah di-render
+          bubble.innerHTML = `
+            ${type === 'incoming' ? `<div class="chat-info">${msg.sender}</div>` : ''}
+            <div class="chat-content">${content}</div>
+            <div class="chat-footer">${time}</div>
+          `;
+          
+          // Tambahkan event listener ke gambar setelah dimasukkan
+          setTimeout(() => {
+            const img = bubble.querySelector('img');
+            if (img) {
+              img.addEventListener('click', () => {
+                openLightbox(img.src, false);
+              });
+            }
+            const video = bubble.querySelector('video');
+            if (video) {
+              video.addEventListener('click', () => {
+                openLightbox(video.src, true);
+              });
+            }
+          }, 100);
+        } else {
+          bubble.innerHTML = `
+            ${type === 'incoming' ? `<div class="chat-info">${msg.sender}</div>` : ''}
+            <div class="chat-content">${content}</div>
+            <div class="chat-footer">${time}</div>
+          `;
+        }
+        
+        chatMessagesDiv.appendChild(bubble);
+        chatMessagesDiv.scrollTop = chatMessagesDiv.scrollHeight;
+      }
+      
+      if (sendChatBtn && chatMsgInput) {
+        sendChatBtn.addEventListener('click', sendMessage);
+        chatMsgInput.addEventListener('keypress', (e) => {
+          if (e.key === 'Enter') sendMessage();
+        });
+      }
+      
+      function sendMessage() {
+        const text = chatMsgInput.value.trim();
+        
+        // Handle file upload terlebih dahulu
+        if (fileInput && fileInput.files[0]) {
+          const file = fileInput.files[0];
+          const reader = new FileReader();
+          
+          reader.onload = function(e) {
+            const fileData = e.target.result;
+            let content = '';
+            
+            if (file.type.startsWith('image/')) {
+              content = `<img src="${fileData}" style="max-width:200px; max-height:200px; border-radius:12px; object-fit:cover; cursor:pointer;" onclick="this.dispatchEvent(new CustomEvent('img-click', {detail: {src: this.src}}))">`;
+            } else if (file.type.startsWith('video/')) {
+              content = `<video src="${fileData}" controls style="max-width:200px; max-height:200px; border-radius:12px; cursor:pointer;"></video>`;
+            } else {
+              content = `📎 File: ${file.name}`;
+            }
+            
+            const msg = {
+              sender: chatUser,
+              text: content,
+              timestamp: Date.now(),
+              isFile: true
+            };
+            
+            if (database) {
+              messagesRef.push(msg);
+              activityRef.push({
+                userId: currentUser.id,
+                userName: chatUser,
+                type: 'message',
+                timestamp: firebase.database.ServerValue.TIMESTAMP
+              });
+            } else {
+              const saved = localStorage.getItem('sixc_chat_messages');
+              const msgs = saved ? JSON.parse(saved) : [];
+              msgs.push(msg);
+              localStorage.setItem('sixc_chat_messages', JSON.stringify(msgs));
+              displayMessage(msg);
+            }
+            
+            // Reset file input
+            fileInput.value = '';
+            if (fileNameSpan) fileNameSpan.textContent = '';
+          };
+          
+          if (file.type.startsWith('image/') || file.type.startsWith('video/')) {
+            reader.readAsDataURL(file);
+          } else {
+            const msg = {
+              sender: chatUser,
+              text: `📎 File: ${file.name}`,
+              timestamp: Date.now(),
+              isFile: true
+            };
+            
+            if (database) {
+              messagesRef.push(msg);
+              activityRef.push({
+                userId: currentUser.id,
+                userName: chatUser,
+                type: 'message',
+                timestamp: firebase.database.ServerValue.TIMESTAMP
+              });
+            } else {
+              const saved = localStorage.getItem('sixc_chat_messages');
+              const msgs = saved ? JSON.parse(saved) : [];
+              msgs.push(msg);
+              localStorage.setItem('sixc_chat_messages', JSON.stringify(msgs));
+              displayMessage(msg);
+            }
+            
+            fileInput.value = '';
+            if (fileNameSpan) fileNameSpan.textContent = '';
+          }
+        }
+        
+        // Handle text message
+        if (text) {
+          const msg = {
+            sender: chatUser,
+            text: text,
+            timestamp: Date.now()
+          };
+          
+          if (database) {
+            messagesRef.push(msg);
+            activityRef.push({
+              userId: currentUser.id,
+              userName: chatUser,
+              type: 'message',
+              timestamp: firebase.database.ServerValue.TIMESTAMP
+            });
+          } else {
+            const saved = localStorage.getItem('sixc_chat_messages');
+            const msgs = saved ? JSON.parse(saved) : [];
+            msgs.push(msg);
+            localStorage.setItem('sixc_chat_messages', JSON.stringify(msgs));
+            displayMessage(msg);
+          }
+          
+          chatMsgInput.value = '';
+        }
+      }
+      
+      if (fileInput) {
+        fileInput.addEventListener('change', function() {
+          if (this.files && this.files[0]) {
+            if (fileNameSpan) fileNameSpan.textContent = this.files[0].name;
+          } else {
+            if (fileNameSpan) fileNameSpan.textContent = '';
+          }
+        });
+      }
+      
+      if (emojiButtons) {
+        emojiButtons.forEach(btn => {
+          btn.addEventListener('click', function() {
+            const emoji = this.getAttribute('data-emoji');
+            if (chatMsgInput) chatMsgInput.value += emoji;
+          });
+        });
+      }
+      
+      function updateUsersList(users) {
+        if (!usersListDiv) return;
+        usersListDiv.innerHTML = '';
+        
+        users.filter(u => u.status === 'online').forEach(user => {
+          const badge = document.createElement('span');
+          badge.className = 'user-badge';
+          badge.innerHTML = `<span class="user-status online"></span><span class="user-name">${user.name}</span>`;
+          usersListDiv.appendChild(badge);
+        });
+      }
+      
+      function updateUserDropdown(users) {
+        if (!userDropdownList) return;
+        userDropdownList.innerHTML = '';
+        
+        users.forEach(user => {
+          const item = document.createElement('div');
+          item.className = 'user-item';
+          const last = user.lastSeen ? new Date(user.lastSeen).toLocaleString() : 'Never';
+          item.innerHTML = `
+            <div class="user-item-info">
+              <div class="user-avatar">${user.name.charAt(0)}</div>
+              <div class="user-details">
+                <span class="user-name">${user.name}</span>
+                <span class="user-last-seen">${last}</span>
+              </div>
+            </div>
+            <span class="user-status ${user.status}"></span>
+          `;
+          userDropdownList.appendChild(item);
+        });
+      }
+      
+      function updateAzkaProfile() {
+        const azkaMessages = Array.from(document.querySelectorAll('.chat-bubble')).filter(b => {
+          const sender = b.querySelector('.chat-info')?.textContent;
+          return sender && azkaVariants.some(v => sender.toLowerCase().includes(v));
+        });
+        
+        if (azkaMessageCount) azkaMessageCount.textContent = azkaMessages.length;
+        
+        const joins = allActivities.filter(a => a.type === 'join' && azkaVariants.some(v => a.userName.toLowerCase().includes(v)));
+        if (azkaJoinCount) azkaJoinCount.textContent = joins.length;
+        
+        const azkaUser = allUsers.find(u => azkaVariants.some(v => u.name.toLowerCase().includes(v)));
+        if (azkaUser) {
+          if (azkaLastSeen) azkaLastSeen.textContent = azkaUser.lastSeen ? new Date(azkaUser.lastSeen).toLocaleString() : 'Never';
+          if (azkaStatus) {
+            azkaStatus.textContent = azkaUser.status === 'online' ? 'Online' : 'Offline';
+            azkaStatus.style.color = azkaUser.status === 'online' ? '#10b981' : 'inherit';
+          }
+        }
+        
+        if (azkaChatHistory) {
+          azkaChatHistory.innerHTML = '';
+          azkaMessages.slice(-5).reverse().forEach(msg => {
+            const content = msg.querySelector('.chat-content')?.innerHTML || '';
+            const el = document.createElement('div');
+            el.className = 'azka-message-item';
+            el.innerHTML = `<div class="azka-message-content">${content}</div>`;
+            azkaChatHistory.appendChild(el);
+          });
+        }
+        
+        if (azkaActivityLog) {
+          azkaActivityLog.innerHTML = '';
+          allActivities.slice(-10).reverse().forEach(act => {
+            const el = document.createElement('div');
+            el.className = 'activity-item';
+            el.innerHTML = `
+              <span class="activity-icon ${act.type}"><i class="fas ${act.type === 'join' ? 'fa-sign-in-alt' : act.type === 'leave' ? 'fa-sign-out-alt' : 'fa-comment'}"></i></span>
+              <span>${act.userName} ${act.type}</span>
+              <span class="activity-time">${new Date(act.timestamp).toLocaleTimeString()}</span>
+            `;
+            azkaActivityLog.appendChild(el);
+          });
+        }
+      }
+      
+      // ============================================
+      // RENDER STUDENTS
+      // ============================================
+      
+      function renderStudentCards() {
+        if (!studentList) return;
+        studentList.innerHTML = '';
+        
+        students.forEach(s => {
+          const card = document.createElement('div');
+          card.className = 'student-card fade-up';
+          if (s.includes('AZKA')) card.style.borderLeft = '3px solid #ff6b6b';
+          
+          const initials = s.split(' ').map(n => n[0]).join('').substring(0, 2);
+          card.innerHTML = `
+            <div class="student-avatar" style="${s.includes('AZKA') ? 'background: #ff6b6b;' : ''}">${initials}</div>
+            <h4>${s}</h4>
+          `;
+          studentList.appendChild(card);
+        });
+      }
+      
+      // ============================================
+      // SCROLL OBSERVER
+      // ============================================
+      
+      function setupScrollObserver() {
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach(e => {
+            if (e.isIntersecting) e.target.classList.add('show');
+          });
+        }, { threshold: 0.2 });
+        
+        document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+      }
+      
+      // ============================================
+      // TYPEWRITER
+      // ============================================
+      
+      function startTypewriter() {
+        if (!typewriterEl) return;
+        
+        const phrases = [
+          "Welcome to Class SixC Digital Space",
+          "The official website of Class SixC",
+          "A place for friendship and memories"
+        ];
+        if (isAzkaUser) phrases.push("Special access for AZKA DHAVIN ADHIYASTHA");
+        
+        let i = 0, j = 0, current = '', isDeleting = false;
+        
+        function type() {
+          if (i === phrases.length) i = 0;
+          const full = phrases[i];
+          
+          if (isDeleting) {
+            current = full.substring(0, j - 1);
+            j--;
+          } else {
+            current = full.substring(0, j + 1);
+            j++;
+          }
+          
+          typewriterEl.innerHTML = current + '<span class="cursor">|</span>';
+          
+          if (!isDeleting && j === full.length) {
+            isDeleting = true;
+            setTimeout(type, 2000);
+          } else if (isDeleting && j === 0) {
+            isDeleting = false;
+            i++;
+            setTimeout(type, 300);
+          } else {
+            setTimeout(type, isDeleting ? 50 : 100);
+          }
+        }
+        
+        type();
+      }
+      
+      // ============================================
+      // SCROLL TO TOP
+      // ============================================
+      
+      if (scrollTopBtn) {
+        window.addEventListener('scroll', () => {
+          if (window.scrollY > 500) scrollTopBtn.classList.add('visible');
+          else scrollTopBtn.classList.remove('visible');
+        });
+        
+        scrollTopBtn.addEventListener('click', () => {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      }
+      
+    })();
+  </script>
+</body>
+</html>
